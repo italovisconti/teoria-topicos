@@ -213,19 +213,15 @@ class InvoiceProcessor {
 }
 ```
 
-<details>
-<summary>💡 Ver respuesta</summary>
-
-**5 razones para cambiar**:
-1. Cambios en la consulta **SQL** *Structured Query Language* o fuente de datos
-2. Cambios en la lógica de cálculo de impuestos y totales
-3. Cambios en el motor o plantilla de generación del PDF
-4. Cambios en el canal o destinatario de notificación
-5. Cambios en el formato o política de *logging*
-
-**Refactoring sugerido**: `BillableItemsRepository`, `TaxCalculator`, `InvoicePdfFormatter`, `InvoiceNotifier` (y mover el `logger` a un decorator transversal).
-
-</details>
+> [!TIP]- Ver respuesta
+> **5 razones para cambiar**:
+> 1. Cambios en la consulta **SQL** *Structured Query Language* o fuente de datos
+> 2. Cambios en la lógica de cálculo de impuestos y totales
+> 3. Cambios en el motor o plantilla de generación del PDF
+> 4. Cambios en el canal o destinatario de notificación
+> 5. Cambios en el formato o política de *logging*
+>
+> **Refactoring sugerido**: `BillableItemsRepository`, `TaxCalculator`, `InvoicePdfFormatter`, `InvoiceNotifier` (y mover el `logger` a un decorator transversal).
 
 ---
 
@@ -316,49 +312,45 @@ class DiscountCalculator {
 }
 ```
 
-<details>
-<summary>💡 Ver respuesta</summary>
-
-```typescript
-interface IDiscountStrategy {
-  calculate(price: number): number;
-}
-
-class RegularDiscount implements IDiscountStrategy {
-  calculate(price: number): number {
-    return price * 0.95;
-  }
-}
-
-class PremiumDiscount implements IDiscountStrategy {
-  calculate(price: number): number {
-    return price * 0.85;
-  }
-}
-
-class VipDiscount implements IDiscountStrategy {
-  calculate(price: number): number {
-    return price * 0.75;
-  }
-}
-
-// Agregar "StudentDiscount" no requiere modificar nada existente
-class StudentDiscount implements IDiscountStrategy {
-  calculate(price: number): number {
-    return price * 0.80; // 20% off
-  }
-}
-
-class DiscountCalculator {
-  constructor(private strategy: IDiscountStrategy) {}
-
-  calculate(price: number): number {
-    return this.strategy.calculate(price);
-  }
-}
-```
-
-</details>
+> [!TIP]- Ver respuesta
+> ```typescript
+> interface IDiscountStrategy {
+>   calculate(price: number): number;
+> }
+>
+> class RegularDiscount implements IDiscountStrategy {
+>   calculate(price: number): number {
+>     return price * 0.95;
+>   }
+> }
+>
+> class PremiumDiscount implements IDiscountStrategy {
+>   calculate(price: number): number {
+>     return price * 0.85;
+>   }
+> }
+>
+> class VipDiscount implements IDiscountStrategy {
+>   calculate(price: number): number {
+>     return price * 0.75;
+>   }
+> }
+>
+> // Agregar "StudentDiscount" no requiere modificar nada existente
+> class StudentDiscount implements IDiscountStrategy {
+>   calculate(price: number): number {
+>     return price * 0.80; // 20% off
+>   }
+> }
+>
+> class DiscountCalculator {
+>   constructor(private strategy: IDiscountStrategy) {}
+>
+>   calculate(price: number): number {
+>     return this.strategy.calculate(price);
+>   }
+> }
+> ```
 
 ---
 
@@ -446,36 +438,32 @@ class ReadOnlyRepositoryDecorator<T> implements IRepository<T> {
 }
 ```
 
-<details>
-<summary>💡 Ver respuesta</summary>
-
-**Viola LSP porque** el código que espera un `IRepository<T>` asume que puede invocar `save()`. Si sustituimos la implementación por `ReadOnlyRepositoryDecorator`, el programa **falla en tiempo de ejecución** donde antes funcionaba.
-
-**Solución**: Separar las interfaces (ISP ayuda aquí):
-
-```typescript
-interface IReadRepository<T> {
-  getById(id: string): T;
-}
-
-interface IWriteRepository<T> {
-  save(entity: T): void;
-}
-
-interface IRepository<T> extends IReadRepository<T>, IWriteRepository<T> {}
-
-// Ahora ReadOnlyRepository solo implementa IReadRepository
-class ReadOnlyRepository<T> implements IReadRepository<T> {
-  constructor(private decoratee: IReadRepository<T>) {}
-
-  getById(id: string): T {
-    return this.decoratee.getById(id);
-  }
-  // No existe save() que pueda fallar
-}
-```
-
-</details>
+> [!TIP]- Ver respuesta
+> **Viola LSP porque** el código que espera un `IRepository<T>` asume que puede invocar `save()`. Si sustituimos la implementación por `ReadOnlyRepositoryDecorator`, el programa **falla en tiempo de ejecución** donde antes funcionaba.
+>
+> **Solución**: Separar las interfaces (ISP ayuda aquí):
+>
+> ```typescript
+> interface IReadRepository<T> {
+>   getById(id: string): T;
+> }
+>
+> interface IWriteRepository<T> {
+>   save(entity: T): void;
+> }
+>
+> interface IRepository<T> extends IReadRepository<T>, IWriteRepository<T> {}
+>
+> // Ahora ReadOnlyRepository solo implementa IReadRepository
+> class ReadOnlyRepository<T> implements IReadRepository<T> {
+>   constructor(private decoratee: IReadRepository<T>) {}
+>
+>   getById(id: string): T {
+>     return this.decoratee.getById(id);
+>   }
+>   // No existe save() que pueda fallar
+> }
+> ```
 
 ---
 
@@ -554,36 +542,32 @@ interface IUserService {
 }
 ```
 
-<details>
-<summary>💡 Ver respuesta</summary>
-
-```typescript
-// CRUD básico
-interface IUserRepository {
-  create(data: UserData): User;
-  delete(id: string): void;
-  getById(id: string): User;
-  getAll(): User[];
-}
-// Consultas específicas
-interface IUserQueryService {
-  getByRole(role: string): User[];
-}
-// Actualización de perfil
-interface IUserProfileService {
-  updateEmail(id: string, email: string): void;
-  updatePassword(id: string, password: string): void;
-}
-// Autenticación
-interface IUserAuthService {
-  sendPasswordResetEmail(email: string): void;
-  verifyEmail(token: string): void;
-}
-```
-
-El beneficio es que un componente que solo necesita leer usuarios depende únicamente de `IUserRepository.getById()`, sin acoplarse al resto de operaciones.
-
-</details>
+> [!TIP]- Ver respuesta
+> ```typescript
+> // CRUD básico
+> interface IUserRepository {
+>   create(data: UserData): User;
+>   delete(id: string): void;
+>   getById(id: string): User;
+>   getAll(): User[];
+> }
+> // Consultas específicas
+> interface IUserQueryService {
+>   getByRole(role: string): User[];
+> }
+> // Actualización de perfil
+> interface IUserProfileService {
+>   updateEmail(id: string, email: string): void;
+>   updatePassword(id: string, password: string): void;
+> }
+> // Autenticación
+> interface IUserAuthService {
+>   sendPasswordResetEmail(email: string): void;
+>   verifyEmail(token: string): void;
+> }
+> ```
+>
+> El beneficio es que un componente que solo necesita leer usuarios depende únicamente de `IUserRepository.getById()`, sin acoplarse al resto de operaciones.
 
 ---
 
@@ -676,51 +660,47 @@ class PaymentService {
 }
 ```
 
-<details>
-<summary>💡 Ver respuesta</summary>
-
-**Problemas**:
-1. `PaymentService` depende directamente de `StripeClient` (concreto)
-2. No es posible cambiar a PayPal sin modificar `PaymentService`
-3. No es posible hacer pruebas unitarias sin realizar cargos reales en Stripe
-
-**Solución**:
-
-```typescript
-interface IPaymentGateway {
-  charge(amount: number, cardNumber: string): boolean;
-}
-
-class StripeGateway implements IPaymentGateway {
-  constructor(private apiKey: string) {}
-
-  charge(amount: number, cardNumber: string): boolean {
-    const client = new StripeClient(this.apiKey);
-    return client.charge(amount, cardNumber);
-  }
-}
-
-class PayPalGateway implements IPaymentGateway {
-  charge(amount: number, cardNumber: string): boolean {
-    // Implementación de PayPal
-    return true;
-  }
-}
-
-class PaymentService {
-  constructor(private gateway: IPaymentGateway) {} // Abstracción
-  processPayment(amount: number, cardNumber: string): boolean {
-    return this.gateway.charge(amount, cardNumber);
-  }
-}
-
-// Fácil de cambiar y testear
-const service = new PaymentService(new StripeGateway("sk_live_xxx"));
-// const service = new PaymentService(new PayPalGateway());
-// const service = new PaymentService(new MockPaymentGateway());
-```
-
-</details>
+> [!TIP]- Ver respuesta
+> **Problemas**:
+> 1. `PaymentService` depende directamente de `StripeClient` (concreto)
+> 2. No es posible cambiar a PayPal sin modificar `PaymentService`
+> 3. No es posible hacer pruebas unitarias sin realizar cargos reales en Stripe
+>
+> **Solución**:
+>
+> ```typescript
+> interface IPaymentGateway {
+>   charge(amount: number, cardNumber: string): boolean;
+> }
+>
+> class StripeGateway implements IPaymentGateway {
+>   constructor(private apiKey: string) {}
+>
+>   charge(amount: number, cardNumber: string): boolean {
+>     const client = new StripeClient(this.apiKey);
+>     return client.charge(amount, cardNumber);
+>   }
+> }
+>
+> class PayPalGateway implements IPaymentGateway {
+>   charge(amount: number, cardNumber: string): boolean {
+>     // Implementación de PayPal
+>     return true;
+>   }
+> }
+>
+> class PaymentService {
+>   constructor(private gateway: IPaymentGateway) {} // Abstracción
+>   processPayment(amount: number, cardNumber: string): boolean {
+>     return this.gateway.charge(amount, cardNumber);
+>   }
+> }
+>
+> // Fácil de cambiar y testear
+> const service = new PaymentService(new StripeGateway("sk_live_xxx"));
+> // const service = new PaymentService(new PayPalGateway());
+> // const service = new PaymentService(new MockPaymentGateway());
+> ```
 
 ---
 
